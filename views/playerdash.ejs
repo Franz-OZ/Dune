@@ -10,7 +10,12 @@
               <form class="profilef" action="/changeProfile" method="post">
                 <img alt="" style="width:600px;" title="" class="img-circle img-thumbnail isTooltip pic" src="/logos/logo<%=clickedPlayer.logoNum%>.png" data-original-title="Usuario">
                 <p class="name">  </p>
-                <button class="btn btn-warning namepro" type="submit" name="playah" value="<%=clickedPlayer.name%>"> <%=clickedPlayer.name%> </button>
+                <%# Clicking the name gives the player a new random picture, so only the admin gets a button %>
+                <% if (isAdmin) { %>
+                <button class="btn btn-warning namepro" type="submit" name="playah" value="<%=clickedPlayer.name%>" title="Change picture"> <%=clickedPlayer.name%> </button>
+                <% } else { %>
+                <span class="btn btn-warning namepro" style="pointer-events:none"> <%=clickedPlayer.name%> </span>
+                <% } %>
               </form>
 
             </div>
