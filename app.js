@@ -106,16 +106,7 @@ app.get('/playerdash/:playerId', requireDatabase, route(async (req, res) => {
   const { playerId } = req.params;
   const clickedPlayer = mongoose.isObjectIdOrHexString(playerId) ? await Player.findById(playerId) : null;
   if (!clickedPlayer) return playerNotFound(res);
-  res.render('playerdash', { clickedPlayer });
-}));
-
-// Open to everyone on purpose: the button is on the public player page
-app.post('/changeProfile', requireDatabase, route(async (req, res) => {
-  const player = await Player.findOne({ name: text(req.body.playah) });
-  if (!player) return playerNotFound(res);
-  player.logoNum = randomLogo();
-  await player.save();
-  res.redirect('/playerdash/' + player._id);
+  res.render('playerdash', { clickedPlayer, isAdmin: Boolean(req.session.isAdmin) });
 }));
 
 app.get('/rules', (req, res) => res.render('rules'));
@@ -189,6 +180,14 @@ app.post('/deleteplayer', requireAdmin, requireDatabase, route(async (req, res) 
   const result = await Player.deleteOne({ name: text(req.body.playerstodel) });
   if (!result.deletedCount) return playerNotFound(res);
   res.redirect('/admin');
+}));
+
+app.post('/changeProfile', requireAdmin, requireDatabase, route(async (req, res) => {
+  const player = await Player.findOne({ name: text(req.body.playah) });
+  if (!player) return playerNotFound(res);
+  player.logoNum = randomLogo();
+  await player.save();
+  res.redirect('/playerdash/' + player._id);
 }));
 
 // ---- Errors ----
